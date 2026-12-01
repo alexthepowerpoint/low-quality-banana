@@ -18,7 +18,7 @@ jobs:
           mkdir -p LowQualityBanana/Base.lproj
           cp Banana.html LowQualityBanana/Banana.html
 
-          cat << 'EOF' > LowQualityBanana/AppDelegate.swift
+          cat << 'SWIFT' > LowQualityBanana/AppDelegate.swift
           import UIKit
 
           @main
@@ -36,9 +36,9 @@ jobs:
                   return true
               }
           }
-          EOF
+          SWIFT
 
-          cat << 'EOF' > LowQualityBanana/ViewController.swift
+          cat << 'SWIFT' > LowQualityBanana/ViewController.swift
           import UIKit
           import WebKit
 
@@ -59,9 +59,9 @@ jobs:
                   }
               }
           }
-          EOF
+          SWIFT
 
-          cat << 'EOF' > LowQualityBanana/Info.plist
+          cat << 'PLIST' > LowQualityBanana/Info.plist
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0">
@@ -90,9 +90,9 @@ jobs:
               </array>
           </dict>
           </plist>
-          EOF
+          PLIST
 
-          cat << 'EOF' > LowQualityBanana/Base.lproj/LaunchScreen.storyboard
+          cat << 'STORYBOARD' > LowQualityBanana/Base.lproj/LaunchScreen.storyboard
           <?xml version="1.0" encoding="UTF-8"?>
           <document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="21507" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" launchScreen="YES" useTraitCollections="YES" colorMatched="YES" initialViewController="01J-lp-oVM">
               <device id="retina6_12" orientation="portrait" appearance="light"/>
@@ -114,7 +114,7 @@ jobs:
                   </scene>
               </scenes>
           </document>
-          EOF
+          STORYBOARD
 
       - name: Compile app bundle and package IPA
         run: |
