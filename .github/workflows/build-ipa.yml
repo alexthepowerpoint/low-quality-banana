@@ -73,3 +73,70 @@ jobs:
               <key>CFBundleIdentifier</key>
               <string>com.lowquality.banana</string>
               <key>CFBundleVersion</key>
+              <string>1.0</string>
+              <key>CFBundleShortVersionString</key>
+              <string>1.0</string>
+              <key>CFBundleExecutable</key>
+              <string>LowQualityBanana</string>
+              <key>CFBundlePackageType</key>
+              <string>APPL</string>
+              <key>MinimumOSVersion</key>
+              <string>13.0</string>
+              <key>UILaunchStoryboardName</key>
+              <string>LaunchScreen</string>
+              <key>UISupportedInterfaceOrientations</key>
+              <array>
+                  <string>UIInterfaceOrientationPortrait</string>
+              </array>
+          </dict>
+          </plist>
+          EOF
+
+          cat << 'EOF' > LowQualityBanana/Base.lproj/LaunchScreen.storyboard
+          <?xml version="1.0" encoding="UTF-8"?>
+          <document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="21507" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" launchScreen="YES" useTraitCollections="YES" colorMatched="YES" initialViewController="01J-lp-oVM">
+              <device id="retina6_12" orientation="portrait" appearance="light"/>
+              <dependencies>
+                  <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="21505"/>
+                  <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+              </dependencies>
+              <scenes>
+                  <scene sceneID="EHf-IW-A2E">
+                      <objects>
+                          <viewController id="01J-lp-oVM" sceneMemberID="viewController">
+                              <view key="view" contentMode="scaleToFill" id="Ze5-6b-2t3">
+                                  <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                                  <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                                  <color key="backgroundColor" red="0.8862745098" green="0.7450980392" blue="0.3450980392" alpha="1"/>
+                              </view>
+                          </viewController>
+                      </objects>
+                  </scene>
+              </scenes>
+          </document>
+          EOF
+
+      - name: Compile app bundle and package IPA
+        run: |
+          SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
+          APP_DIR="Payload/LowQualityBanana.app"
+          mkdir -p "$APP_DIR"
+
+          swiftc \
+            -sdk "$SDK_PATH" \
+            -target arm64-apple-ios13.0 \
+            LowQualityBanana/AppDelegate.swift \
+            LowQualityBanana/ViewController.swift \
+            -o "$APP_DIR/LowQualityBanana"
+
+          cp LowQualityBanana/Info.plist "$APP_DIR/Info.plist"
+          cp LowQualityBanana/Banana.html "$APP_DIR/Banana.html"
+          ibtool --compile "$APP_DIR/LaunchScreen.storyboardc" LowQualityBanana/Base.lproj/LaunchScreen.storyboard
+
+          zip -r LowQualityBanana.ipa Payload
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LowQualityBanana-IPA
+          path: LowQualityBanana.ipa
