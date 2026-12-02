@@ -73,6 +73,10 @@ jobs:
             <string>1.0</string>
             <key>CFBundleVersion</key>
             <string>1</string>
+            <key>CFBundleSupportedPlatforms</key>
+            <array>
+              <string>iPhoneOS</string>
+            </array>
             <key>LSRequiresIPhoneOS</key>
             <true/>
             <key>MinimumOSVersion</key>
@@ -130,6 +134,7 @@ jobs:
             "$APP_DIR/AppDelegate.swift" \
             -o "$APP_DIR/LowQualityBanana"
 
+          chmod +x "$APP_DIR/LowQualityBanana"
           rm -f "$APP_DIR/ViewController.swift" "$APP_DIR/AppDelegate.swift"
           zip -r LowQualityBanana.ipa Payload
 
