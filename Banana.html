@@ -1,81 +1,53 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>low quality banana</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
     body {
-      background-color: #ffffff;
-      font-family: -apple-system, BlinkMacSystemFont, "Roboto", "Segoe UI", sans-serif;
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #ffffff;
     }
-
-    .topbar {
-      background-color: #e2be58;
+    header {
+      background: #d4a017;
       color: #ffffff;
-      padding: 16px 18px;
+      padding: 16px;
       font-size: 20px;
-      font-weight: 400;
-      letter-spacing: 0.2px;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.14);
     }
-
     .content {
-      padding: 14px 10px 24px 10px;
+      padding: 16px;
     }
-
-    #banana-btn {
-      background-color: #d8d8d8;
-      color: #111111;
+    button {
+      padding: 12px 16px;
+      font-size: 14px;
       border: none;
-      border-radius: 2px;
-      padding: 11px 12px;
-      font-size: 13px;
-      font-weight: 400;
-      letter-spacing: 0.3px;
-      text-transform: uppercase;
-      box-shadow: 0 2px 3px rgba(0, 0, 0, 0.22);
+      background: #cccccc;
+      color: #111111;
       cursor: pointer;
     }
-
-    #banana-btn:active {
-      background-color: #c5c5c5;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-    }
-
     #banana-img {
       display: none;
       margin-top: 16px;
-      width: 82%;
-      aspect-ratio: 1 / 1;
-      object-fit: cover;
+      max-width: 100%;
+      height: auto;
     }
   </style>
 </head>
 <body>
-
-  <div class="topbar">low quality banana</div>
-
+  <header>low quality banana</header>
   <div class="content">
-    <button id="banana-btn" onclick="showBanana()">CLICK ME FOR LOW QUALITY BANANA</button>
-
-    <!-- Replace PASTE_YOUR_BASE64_OR_IMAGE_URL_HERE with your image -->
-     <img id="banana-img" src="data:image/jpeg;base64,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" alt="low quality banana">
-
+    <button id="banana-btn" type="button">CLICK ME FOR LOW QUALITY BANANA</button>
+    <img id="banana-img" src="low%20quality%20banana.jpg" alt="low quality banana" />
   </div>
 
   <script>
-    function showBanana() {
-      document.getElementById("banana-img").style.display = "block";
-    }
+    const btn = document.getElementById("banana-btn");
+    const img = document.getElementById("banana-img");
+    btn.addEventListener("click", () => {
+      img.style.display = "block";
+    });
   </script>
-
 </body>
 </html>
