@@ -6,20 +6,38 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-ipa:
+  build:
     runs-on: macos-latest
-    timeout-minutes: 15
-
     steps:
-      - name: Checkout repo
+      - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Create iOS WKWebView project
+      - name: Compile app bundle and package IPA
         run: |
-          mkdir -p LowQualityBanana
-          cp ./*.html LowQualityBanana/Banana.html
+          APP_DIR="Payload/LowQualityBanana.app"
+          mkdir -p "$APP_DIR"
 
-          cat << 'SWIFT' > LowQualityBanana/AppDelegate.swift
+          cat << 'EOF' > "$APP_DIR/ViewController.swift"
+          import UIKit
+          import WebKit
+
+          class ViewController: UIViewController {
+              var webView: WKWebView!
+
+              override func viewDidLoad() {
+                  super.viewDidLoad()
+                  webView = WKWebView(frame: view.bounds)
+                  webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+                  view.addSubview(webView)
+
+                  if let url = Bundle.main.url(forResource: "Banana", withExtension: "html") {
+                      webView.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
+                  }
+              }
+          }
+          EOF
+
+          cat << 'EOF' > "$APP_DIR/AppDelegate.swift"
           import UIKit
 
           @main
@@ -36,90 +54,83 @@ jobs:
                   return true
               }
           }
-          SWIFT
+          EOF
 
-          cat << 'SWIFT' > LowQualityBanana/ViewController.swift
-          import UIKit
-          import WebKit
-
-          class ViewController: UIViewController {
-              private var webView: WKWebView!
-
-              override func loadView() {
-                  let config = WKWebViewConfiguration()
-                  config.allowsInlineMediaPlayback = true
-                  webView = WKWebView(frame: .zero, configuration: config)
-                  webView.scrollView.bounces = false
-                  view = webView
-              }
-
-              override func viewDidLoad() {
-                  super.viewDidLoad()
-                  view.backgroundColor = .black
-                  if let htmlURL = Bundle.main.url(forResource: "Banana", withExtension: "html") {
-                      webView.loadFileURL(htmlURL, allowingReadAccessTo: htmlURL.deletingLastPathComponent())
-                  }
-              }
-
-              override var prefersStatusBarHidden: Bool {
-                  return true
-              }
-          }
-          SWIFT
-
-          cat << 'PLIST' > LowQualityBanana/Info.plist
+          cat << 'EOF' > "$APP_DIR/Info.plist"
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0">
           <dict>
-              <key>CFBundleDevelopmentRegion</key>
-              <string>en</string>
-              <key>CFBundleExecutable</key>
-              <string>LowQualityBanana</string>
-              <key>CFBundleIdentifier</key>
-              <string>com.alexthepowerpoint.lowqualitybanana</string>
-              <key>CFBundleInfoDictionaryVersion</key>
-              <string>6.0</string>
-              <key>CFBundleName</key>
-              <string>LowQualityBanana</string>
-              <key>CFBundleDisplayName</key>
-              <string>low quality banana</string>
-              <key>CFBundlePackageType</key>
-              <string>APPL</string>
-              <key>CFBundleShortVersionString</key>
-              <string>1.0</string>
-              <key>CFBundleVersion</key>
-              <string>1</string>
-              <key>LSRequiresIPhoneOS</key>
-              <true/>
-              <key>MinimumOSVersion</key>
-              <string>13.0</string>
-              <key>UISupportedInterfaceOrientations</key>
-              <array>
-                  <string>UIInterfaceOrientationPortrait</string>
-                  <string>UIInterfaceOrientationLandscapeLeft</string>
-                  <string>UIInterfaceOrientationLandscapeRight</string>
-              </array>
+            <key>CFBundleExecutable</key>
+            <string>LowQualityBanana</string>
+            <key>CFBundleIdentifier</key>
+            <string>com.alex.lowqualitybanana</string>
+            <key>CFBundleName</key>
+            <string>low quality banana</string>
+            <key>CFBundlePackageType</key>
+            <string>APPL</string>
+            <key>CFBundleShortVersionString</key>
+            <string>1.0</string>
+            <key>CFBundleVersion</key>
+            <string>1</string>
+            <key>LSRequiresIPhoneOS</key>
+            <true/>
+            <key>MinimumOSVersion</key>
+            <string>14.0</string>
+            <key>UILaunchStoryboardName</key>
+            <string>LaunchScreen</string>
+            <key>UISupportedInterfaceOrientations</key>
+            <array>
+              <string>UIInterfaceOrientationPortrait</string>
+            </array>
+            <key>CFBundleIcons</key>
+            <dict>
+              <key>CFBundlePrimaryIcon</key>
+              <dict>
+                <key>CFBundleIconFiles</key>
+                <array>
+                  <string>AppIcon60x60</string>
+                </array>
+                <key>CFBundleIconName</key>
+                <string>AppIcon60x60</string>
+              </dict>
+            </dict>
           </dict>
-          </plist>
-          PLIST
+          EOF
 
-      - name: Compile app bundle and package IPA
-        run: |
+          if [ -f "LowQualityBanana/Banana.html" ]; then
+            cp "LowQualityBanana/Banana.html" "$APP_DIR/Banana.html"
+          elif [ -f "Banana.html" ]; then
+            cp "Banana.html" "$APP_DIR/Banana.html"
+          else
+            echo "Banana.html not found!"
+            exit 1
+          fi
+
+          python3 - << 'PY'
+          import base64, os, re
+          path = "Banana.html" if os.path.exists("Banana.html") else "LowQualityBanana/Banana.html"
+          html = open(path, encoding="utf-8").read()
+          m = re.search(r"data:image/(?:jpeg|jpg|png);base64,([A-Za-z0-9+/=]+)", html)
+          if m:
+              open("/tmp/banana_src.img", "wb").write(base64.b64decode(m.group(1)))
+          PY
+
+          if [ -f "/tmp/banana_src.img" ]; then
+            sips -s format png /tmp/banana_src.img --out /tmp/banana_base.png >/dev/null
+            sips -z 120 120 /tmp/banana_base.png --out "$APP_DIR/AppIcon60x60@2x.png" >/dev/null
+            sips -z 180 180 /tmp/banana_base.png --out "$APP_DIR/AppIcon60x60@3x.png" >/dev/null
+          fi
+
           SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
-          APP_DIR="Payload/LowQualityBanana.app"
-          mkdir -p "$APP_DIR"
-
           swiftc \
             -sdk "$SDK_PATH" \
-            -target arm64-apple-ios13.0 \
-            LowQualityBanana/AppDelegate.swift \
-            LowQualityBanana/ViewController.swift \
+            -target arm64-apple-ios14.0 \
+            "$APP_DIR/ViewController.swift" \
+            "$APP_DIR/AppDelegate.swift" \
             -o "$APP_DIR/LowQualityBanana"
 
-          cp LowQualityBanana/Info.plist "$APP_DIR/Info.plist"
-          cp LowQualityBanana/Banana.html "$APP_DIR/Banana.html"
-
+          rm -f "$APP_DIR/ViewController.swift" "$APP_DIR/AppDelegate.swift"
           zip -r LowQualityBanana.ipa Payload
 
       - name: Upload IPA artifact
