@@ -16,7 +16,7 @@ jobs:
       - name: Create iOS WKWebView project
         run: |
           mkdir -p LowQualityBanana/Base.lproj
-          cp "low quality banana.html" LowQualityBanana/Banana.html
+          cp "Banana.html" LowQualityBanana/Banana.html
 
           cat << 'SWIFT' > LowQualityBanana/AppDelegate.swift
           import UIKit
